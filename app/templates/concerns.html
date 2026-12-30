@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% import "_parts.html" as parts with context %}
+{% block title %}고민으로 보기 - 적혀 있나요{% endblock %}
+{% block description %}시린 이, 잇몸, 입냄새, 미백. AI가 추천한 제품 중 몇 개의 식약처 허가 내용에 관련 효능이 적혀 있는지 보여드립니다.{% endblock %}
+{% block body %}
+{{ parts.back("/", "첫 화면으로") }}
+<h1 class="name">어떤 고민이 있으세요?</h1>
+<div class="rows">
+  {% for c in concerns %}
+  <a href="/concern/{{ c.slug }}"><b>{{ c.choice }}</b><span>AI 추천 {{ c.result.total }}개 중 {{ c.result.counts["효능 확인"] }}개에 적혀 있어요</span>{{ parts.bar(c.result.products) }}</a>
+  {% endfor %}
+</div>
+<p class="legend">{% for status in CSS %}<span class="{{ CSS[status] }}">{{ status }}</span>{% endfor %}</p>
+<p class="fine">네모 한 칸이 AI가 추천한 제품 하나예요.</p>
+
+<a class="urgent" href="/pain">가만히 있어도 많이 아파요. 진료가 먼저예요</a>
+{% endblock %}
+{% block footer %}{{ parts.sources(genrank_url, week, fetched) }}{% endblock %}

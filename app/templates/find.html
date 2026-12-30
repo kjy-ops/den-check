@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% import "_parts.html" as parts with context %}
+{% set wanted = topics | join(", ") %}
+{% block title %}{% if topics %}{{ wanted }} 효능이 {% if topics | length > 1 %}모두 {% endif %}적힌 {{ kind }} - 적혀 있나요{% else %}효능으로 찾기 - 적혀 있나요{% endif %}{% endblock %}
+{% block description %}{% if topics %}{{ wanted }} 효능이 식약처 허가 내용에 {% if topics | length > 1 %}모두 {% endif %}적힌 {{ kind }} 허가를 찾습니다.{% else %}원하는 효능이 모두 적힌 치약을 식약처 허가 내용에서 찾습니다.{% endif %}{% endblock %}
+{% block body %}
+{% if picked %}{{ parts.back(cancel, "비교로 돌아가기") }}{% else %}{{ parts.back("/", "첫 화면으로") }}{% endif %}
+<h1 class="name">{% if picked %}{{ "첫" if picked[0][1] == "a" else "두" }} 번째 제품을 골라 주세요{% elif not topics %}어떤 효능이 적힌 제품을 찾으세요?{% elif total %}{{ wanted }} 효능이 {% if topics | length > 1 %}모두 {% endif %}적힌 <br>{{ kind }} 허가는 <em>{{ "{:,}".format(total) }}건</em>이에요{% else %}{{ wanted }} 효능이 {% if topics | length > 1 %}모두 {% endif %}적힌 {{ kind }} 허가가 없어요{% endif %}</h1>
+{% if other %}<div class="result"><p>{{ "두" if picked[0][1] == "a" else "첫" }} 번째 제품</p><p>{{ other.name }}</p></div>{% endif %}
+{{ parts.effect_form(concerns, kinds, effects, kind, picked) }}
+{% if not topics and not picked %}
+<p class="fine">효능을 하나 이상 골라 주세요. 여러 개를 고르면 모두 적힌 제품만 나와요.</p>
+{% elif not total %}
+<p>효능을 하나 빼거나 다른 종류를 골라 보세요.</p>
+{% else %}
+<div class="columns"><section>
+  <h2>{% if picked %}{{ wanted ~ " 효능이 적힌 " if topics }}{{ kind }} 허가 {{ "{:,}".format(total) }}건. {% endif %}{% if in_ai %}이 중 {{ in_ai }}건에 AI가 추천한 제품이 있어요{% else %}이 중 AI가 추천한 제품은 없어요{% endif %}</h2>
+  <p class="order">추천한 AI가 많은 순, 그다음은 허가일이 최근인 순으로 놓았어요. 효과가 좋은 순서는 아니에요. AI 수는 네 고민의 답변을 합쳐 셌어요.</p>
+  {% if rows %}
+  <ul class="products">
+    {% for r in rows %}
+    <li class="item">
+      {% if picked %}
+      {% for name, url, key in r.links %}
+      <div><strong><a href="{{ url }}">{{ name }}</a></strong>{% if key in r.take %}<a class="take" href="{{ r.take[key] }}" aria-label="{{ name }} 고르기">고르기</a>{% else %}<span class="ai-count">이미 골랐어요</span>{% endif %}</div>
+      {% endfor %}
+      {% if r.ai_count %}<p>AI 서비스 {{ r.ai_count }}곳이 추천</p>{% endif %}
+      {% else %}
+      <div><strong>{% for name, url, key in r.links %}<a href="{{ url }}">{{ name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</strong>{% if r.ai_count %}<span class="ai-count">AI 서비스 {{ r.ai_count }}곳이 추천</span>{% endif %}</div>
+      {% endif %}
+      <p>{{ r.company }}, {{ r.permit_date }} 허가{% if r.others %}. 같은 허가에 이름 {{ r.others }}개가 더 있어요{% endif %}</p>
+      <p>적힌 효능: {{ r.written | join(", ") }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p>이 쪽에는 제품이 없어요. <a href="{{ cancel if picked else "/find" }}">{% if picked %}비교로 돌아가기{% else %}처음부터 다시 찾기{% endif %}</a></p>{% endif %}
+  {% if pages > 1 and rows %}
+  <nav class="pages" aria-label="쪽 이동">{% if before %}<a href="{{ before }}">이전</a>{% endif %}<span>{{ page }} / {{ pages }}쪽</span>{% if after %}<a href="{{ after }}">다음</a>{% endif %}</nav>
+  {% endif %}
+</section><aside>
+  <section class="note"><h2>허가와 판매는 달라요</h2><p>지금 유효한 허가를 찾은 결과예요. 허가가 있어도 지금은 팔지 않는 제품이 있을 수 있어요.</p></section>
+  {% for n in notes %}
+  <section class="note"><h2>세지 않은 말</h2><p>{% for w in n.not_counted %}“{{ w }}”{% if not loop.last %}, {% endif %}{% endfor %}: {{ n.reason }}</p></section>
+  {% endfor %}
+</aside></div>
+{% endif %}
+{% endblock %}
+{% block footer %}{{ parts.sources(genrank_url, week, fetched) }}{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% import "_parts.html" as parts with context %}
+{% set names = {"a": "첫 번째 제품", "b": "두 번째 제품"} %}
+{% block title %}{% if ready %}{{ sides.a.name }}, {{ sides.b.name }} 허가 내용 비교{% else %}두 제품 비교하기{% endif %} - 적혀 있나요{% endblock %}
+{% block description %}{% if ready %}{{ sides.a.name }}, {{ sides.b.name }}의 식약처 허가 효능·효과를 나란히 비교합니다.{% else %}두 제품의 식약처 허가 효능·효과를 나란히 비교합니다.{% endif %}{% endblock %}
+{% block body %}
+{{ parts.back("/", "첫 화면으로") }}
+<h1 class="name">{% if ready %}두 제품의 허가 내용이에요{% else %}비교할 두 제품을 골라 주세요{% endif %}</h1>
+{% if ready %}
+<div class="result"><p>확인 결과</p><p>
+  {%- for topic, name in only %}{{ topic }} 관련 효능은 {{ name }}에만 적혀 있어요{% if not loop.last %}<br>{% endif %}
+  {%- else %}네 고민의 확인 결과가 같아요{% endfor %}</p></div>
+{% endif %}
+<div class="pair two">
+  {% for side in "ab" %}
+  {% set s = sides[side] %}
+  {% set other = "b" if side == "a" else "a" %}
+  <section class="doc">
+    {% if s %}
+    <h2>{{ s.name }}</h2>
+    <p class="fine">{{ s.kind }}{% if s.company %}, {{ s.company }}{% endif %}. {% if s.ai_count %}AI 서비스 {{ s.ai_count }}곳이 추천{% else %}확인한 AI 답변에는 나오지 않은 이름{% endif %}</p>
+    {% if s.efficacy_text %}
+    <p class="text">{{ parts.marked_text(s.marked) }}</p>
+    {% elif s.kind == "의약품" %}
+    <p>의약품이라 치약과 구강청결제 허가 자료와 대조하지 않았어요. 다른 제품을 골라 주세요.</p>
+    {% else %}
+    <p>이름이 같은 허가를 하나로 정하지 못해 비교할 수 없어요. 허가 여부를 판단한 것은 아니에요. 다른 제품을 골라 주세요.</p>
+    {% endif %}
+    <p class="links"><a href="{{ s.url }}">자세히 보기</a> <a href="{{ compare_url(**{other: keys[other]}) }}">다른 제품 고르기</a></p>
+    {% else %}
+    <h2>{{ names[side] }}</h2>
+    <form class="find" action="/compare" method="post" data-link="{{ compare_url(**{other: keys[other]}) }}{% if keys[other] %}&amp;{% endif %}{{ side }}=">
+      <input type="hidden" name="side" value="{{ side }}"><input type="hidden" name="{{ other }}" value="{{ keys[other] }}">
+      <input name="q" type="text" aria-label="{{ names[side] }} 이름" maxlength="100" required autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="제품 이름을 입력하세요">
+      <button>고르기</button>
+      <div id="names-{{ side }}" class="names" role="listbox" aria-label="이름이 비슷한 제품" hidden></div>
+    </form>
+    {% if not (asked and asked.side == side) %}<p>이름을 모르면 목록에서 고를 수 있어요.</p>{% endif %}
+    {% if asked and asked.side == side %}
+    {% if asked.picks %}
+    <p>“{{ asked.r.query }}”, 이걸 찾으시나요?</p>
+    <ul class="pick">{% for item, url in asked.picks %}<li><a href="{{ url }}"><strong>{{ item.name }}</strong><span>{{ item.company }}</span></a></li>{% endfor %}</ul>
+    {% elif asked.r.state == "medicine" %}<p>{{ asked.r.item.name }}: 의약품이라 허가 자료와 대조하지 않았어요. 다른 제품을 골라 주세요.</p>
+    {% else %}<p>“{{ asked.r.query }}”: 이름이 같은 품목을 찾지 못했어요. 허가 여부를 판단한 것은 아니에요. 포장에 적힌 이름을 넣어 보세요.</p>{% endif %}
+    {% endif %}
+    <a class="button line" href="{{ lists[side] }}">제품 고르러 가기</a>
+    {% endif %}
+  </section>
+  {% endfor %}
+</div>
+{% if ready %}
+{% if same_permit %}<p class="fine">두 이름은 같은 식약처 허가 한 건에 함께 올라 있어서 허가 내용이 같아요.</p>
+{% elif sides.a.kind != sides.b.kind %}<p class="fine">두 제품은 종류가 달라요. 쓰는 방법도 다를 수 있으니 포장을 확인하세요.</p>{% endif %}
+<table class="versus">
+  <caption>고민별 비교</caption>
+  <thead><tr><th scope="col">고민</th><th scope="col">{{ sides.a.name }}</th><th scope="col">{{ sides.b.name }}</th></tr></thead>
+  <tbody>
+    {% for topic, left, right in rows %}
+    <tr><th scope="row">{{ topic }}{% if left != right %}<small>한쪽에만 적혀 있어요</small>{% endif %}</th>{% for status in (left, right) %}<td><span class="status {{ CSS[status] }}">{{ status }}</span></td>{% endfor %}</tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}
+{% block footer %}{{ parts.sources(genrank_url, week, fetched) }}{% endblock %}

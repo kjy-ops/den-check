@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% import "_parts.html" as parts with context %}
+{% block title %}치약 검색 결과 - 적혀 있나요{% endblock %}
+{% block body %}
+{{ parts.back("/", "첫 화면으로") }}
+{% if not r %}
+<h1 class="name">찾은 제품이 없어요</h1>
+<p>“센소다인 멀티케어 EX”처럼 제품 이름을 끝까지 넣어 보세요.</p>
+{% else %}
+<h1 class="name">이름이 같은 허가를 정하지 못했어요</h1>
+<article>
+  {% if r.state == "medicine" %}
+  <h2>{{ r.item.name }}</h2>
+  <p>의약품이라 치약과 구강청결제 허가 자료와 대조하지 않았어요. <a href="{{ item_url(r.item) }}">AI가 한 말 보기</a></p>
+
+  {% else %}
+  {% if r.picks %}
+  <h2>“{{ r.query }}”, 이걸 찾으시나요?</h2>
+  <p>{% if r.state == "many" %}이름이 같은 허가가 {{ r.picks | length }}건 있어요. 업체를 보고 골라 주세요.{% else %}이름이 비슷한 제품이에요. 고르면 허가 내용을 보여드려요.{% endif %}</p>
+  <ul class="pick">
+    {% for item in r.picks %}
+    <li><a href="{{ item_url(item) }}"><strong>{{ item.name }}</strong><span>{{ item.company }}</span>{% if not item.slug %}<span>확인한 AI 답변에는 나오지 않은 이름</span>{% endif %}</a></li>
+    {% endfor %}
+  </ul>
+  <p class="fine">이 중에 없으면 이름을 확인하지 못한 거예요. 허가 여부를 판단한 것은 아니에요.</p>
+  {% else %}
+  <h2>{{ r.query }}</h2>
+  <p><b class="status unknown">이름 확인 안 됨</b></p>
+  <p>이름이 같은 품목을 찾지 못했어요. 허가 여부를 판단한 것은 아니에요. 포장에 적힌 이름을 그대로 넣어 보세요.</p>
+  {% endif %}
+  {% if r.item %}<p><a href="{{ item_url(r.item) }}">AI가 {{ r.item.name }}에 대해 한 말 보기</a></p>{% endif %}
+  {% endif %}
+</article>
+{% endif %}
+{% endblock %}
+{% block footer %}{{ parts.sources(genrank_url, week, fetched) }}{% endblock %}

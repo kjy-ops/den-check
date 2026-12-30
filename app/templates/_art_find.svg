@@ -1,0 +1,8 @@
+<svg viewBox="0 0 300 150" aria-hidden="true"><g stroke="#1d2433" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none">
+  <path d="M14 22H36V44H14zM14 64H36V86H14z" fill="#ffd91a"/><path d="M14 106H36V128H14z" fill="#fff"/>
+  <path d="M19 33L24 38L32 27M19 75L24 80L32 69"/><path d="M50 33H96M50 75H84M50 117H104" stroke-width="5"/>
+  <path d="M124 75H150M142 66L151 75L142 84"/>
+  <path d="M176 8H252L276 32V142H176z" fill="#fff"/><path d="M252 8V32H276"/>
+  <path d="M192 60H258M192 88H244" stroke="#ffd91a" stroke-width="16" stroke-linecap="butt"/>
+  <path d="M192 34H230" stroke-width="5"/><path d="M194 60H256M194 88H242M194 114H256"/>
+</g></svg>

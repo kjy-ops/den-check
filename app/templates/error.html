@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% import "_parts.html" as parts with context %}
+{% block title %}{{ title }} - 적혀 있나요{% endblock %}
+{% block body %}
+{{ parts.back("/", "첫 화면으로") }}
+<h1 class="name">{{ title }}</h1>
+<p>{{ message }}</p>
+{% endblock %}

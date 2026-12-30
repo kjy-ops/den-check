@@ -1,0 +1,22 @@
+<svg class="scene" viewBox="0 0 560 300" aria-hidden="true"><g stroke="#1d2433" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none">
+  <!-- 허가 서류 -->
+  <path d="M196 14H352L384 46V262H196z" fill="#fff"/><path d="M352 14V46H384" fill="#e6e9ee"/>
+  <path d="M220 60H300" stroke-width="7"/>
+  <path d="M222 100H358" stroke="#ffd91a" stroke-width="20" stroke-linecap="butt"/>
+  <path d="M222 100H354M222 130H350M222 156H358M222 182H322"/>
+  <!-- 돋보기 -->
+  <path d="M372 146L418 192" stroke-width="13"/><circle cx="342" cy="116" r="42" stroke-width="6" fill="#fff" fill-opacity=".35"/>
+  <!-- 컵과 칫솔 -->
+  <path d="M66 176L112 44" stroke-width="12"/><path d="M66 176L112 44" stroke="#fff" stroke-width="6"/>
+  <path d="M103 34L117 39L103 79L89 74z" fill="#fff"/><path d="M89 32L103 36L89 74L75 70z" fill="#ffd91a"/>
+  <path d="M36 164H138L128 262H46z" fill="#2b3549"/><path d="M41 206H133" stroke="#8d99b0" stroke-width="2"/>
+  <!-- 구강청결제 -->
+  <path d="M449 74H493V104H449z" fill="#2b3549"/><path d="M460 80V98M471 80V98M482 80V98" stroke="#8d99b0" stroke-width="2"/>
+  <path d="M453 104H489V122C489 132 520 138 520 156V262H422V156C422 138 453 132 453 122z" fill="#fff"/>
+  <path d="M422 170H520V232H422z" fill="#ffd91a"/><path d="M438 192H504M438 210H484"/>
+  <!-- 선반 -->
+  <path d="M8 262H552V278H8z" fill="#fff"/>
+  <!-- 선반에 눕힌 치약 -->
+  <path d="M150 226L262 220V262H150z" fill="#fff"/><path d="M150 226L196 223.5V262H150z" fill="#2b3549"/><path d="M262 220L276 230V254L262 262z" fill="#fff"/><path d="M276 226H302V258H276z" fill="#2b3549"/><path d="M208 238H248" stroke-width="5"/><path d="M208 250H238"/>
+  <path d="M172 234C168 230 160 231 160 239C160 245 163 247 164 252C165 256 168 256 169 252C170 249 174 249 175 252C176 256 179 256 180 252C181 247 184 245 184 239C184 231 176 230 172 234z" fill="#fff" stroke="none"/>
+</g></svg>

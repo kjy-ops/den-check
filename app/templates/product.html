@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% import "_parts.html" as parts with context %}
+{% set medicine = product.match_status == "대조 안 함" %}
+{% block title %}{{ product.name }}, AI가 {{ concern.target }}에 추천한 제품 확인 - 적혀 있나요{% endblock %}
+{% block description %}AI가 {{ concern.target }}에 추천한 {{ product.name }}. {{ headline }}. AI가 한 말과 식약처 허가 내용을 비교합니다.{% endblock %}
+{% block head %}<link rel="canonical" href="{{ request.url.replace(query='concern=' ~ concern.slug) }}">{% endblock %}
+{% block body %}
+{{ parts.back(*back) }}
+<h1 class="name">{{ product.name }}</h1>
+<div class="result">{% if missing %}<p>“{{ missing }}”은 허가 내용에 없어요</p>{% else %}<p>확인 결과</p>{% endif %}<p>{{ headline }}</p></div>
+<div class="pair">
+  <section class="ai"><h2>AI는 이렇게 추천했어요</h2>
+    {% for ai_name, words in quotes %}
+    <figure><blockquote>{{ parts.marked_text(words) }}</blockquote><figcaption>{{ ai_name }}</figcaption></figure>
+    {% endfor %}
+    <p><a href="{{ genrank_url }}">GenRank에서 답변 보기</a></p>
+  </section>
+  <section class="doc">
+    {% if product.efficacy_text %}
+    <h2>식약처에는 이렇게 적혀 있어요</h2>
+    <p class="text">{{ parts.marked_text(marked) }}</p>
+    {% if skipped %}
+    <p class="fine">{% for w in skipped %}“{{ w }}”{% if not loop.last %}, {% endif %}{% endfor %} 같은 말은 이름이 확인된 치약 {{ usage[1] }}개 중 {{ usage[0] }}개에 적혀 있어요. {{ reason }}</p>
+    {% endif %}
+    {% else %}
+    <h2>식약처 허가 내용</h2>
+    {% if medicine %}
+    <p>이 서비스는 치약과 구강청결제 같은 의약외품 허가 자료만 확인해요. 의약품인 이 제품은 대조하지 않았어요.</p>
+    {% else %}
+    <p>
+      {%- if product.match_status == "후보 여러 개" %}같은 이름이 여러 건이거나 비슷한 이름만 있어 하나로 정하지 못했어요.
+      {%- else %}이름이 같은 품목을 찾지 못했어요.{% endif %} 허가 여부를 판단한 것은 아니에요. 제품 포장에서 정확한 이름과 효능·효과를 확인해 보세요.</p>
+    {% endif %}
+    {% endif %}
+  </section>
+</div>
+
+{% if product.efficacy_text %}
+<div class="more">
+  <section><h2>다른 고민도 확인했어요</h2>
+    {{ parts.check_list(others) }}
+    {% if shop_url %}{{ parts.shop(shop_url) }}{% endif %}
+    <a class="button line" href="{{ compare[1] }}">{{ compare[0] }}</a>
+  </section>
+  <section><h2>허가 정보</h2>
+    <dl class="lines">
+      <div><dt>허가 이름</dt><dd>{{ product.permit_name }}</dd></div>
+      <div><dt>종류</dt><dd>{{ product.kind }}</dd></div>
+      <div><dt>업체</dt><dd>{{ product.company }}</dd></div>
+      <div><dt>허가일</dt><dd>{{ product.permit_date }}</dd></div>
+      <div><dt>품목기준코드</dt><dd>{{ product.item_seq }}</dd></div>
+      {% if twins %}
+      <div><dt>같은 허가</dt><dd>{% for slug, name in twins %}<a href="/product/{{ slug | urlencode }}{% if trail %}?{{ trail }}{% endif %}">{{ name }}</a><br>{% endfor %}<small>이름은 다르지만 품목기준코드가 같아요.</small></dd></div>
+      {% endif %}
+    </dl>
+  </section>
+</div>
+{% endif %}
+{% endblock %}
+{% block footer %}{{ parts.sources(genrank_url, week, product.fetched_at and product.fetched_at[:10]) }}{% endblock %}

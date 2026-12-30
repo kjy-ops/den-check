@@ -1,0 +1,10 @@
+# 배포에 필요한 파일만 올린다. 여기에 적지 않은 파일(.env, 받은 원문, 문서)은 올라가지 않는다.
+/*
+!/app
+!/data
+/data/*
+!/data/site.db
+!/requirements.txt
+!/.python-version
+!/vercel.json
+__pycache__

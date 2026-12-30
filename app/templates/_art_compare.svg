@@ -1,0 +1,5 @@
+<svg viewBox="0 0 300 150" aria-hidden="true"><g stroke="#1d2433" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none">
+  <g transform="translate(30 0)"><path d="M10 8H90V20H10z" fill="#fff"/><path d="M14 20H86L76 118H24z" fill="#fff"/><path d="M14 20H86L82.7 52H17.3z" fill="#2b3549"/><path d="M28 118H72V142H28z" fill="#2b3549"/><path d="M39 124V136M50 124V136M61 124V136" stroke="#8d99b0" stroke-width="2"/><path d="M28 70H72" stroke="#ffd91a" stroke-width="15" stroke-linecap="butt"/><path d="M32 70H68M34 94H66"/></g>
+  <path d="M150 10V142" stroke-dasharray="1 9"/>
+  <g transform="translate(170 0)"><path d="M10 8H90V20H10z" fill="#fff"/><path d="M14 20H86L76 118H24z" fill="#fff"/><path d="M14 20H86L82.7 52H17.3z" fill="#2b3549"/><path d="M28 118H72V142H28z" fill="#2b3549"/><path d="M39 124V136M50 124V136M61 124V136" stroke="#8d99b0" stroke-width="2"/><path d="M28 62H72V78H28z" stroke-width="2" stroke-dasharray="4 5"/><path d="M34 94H66"/></g>
+</g></svg>

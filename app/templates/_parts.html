@@ -1,0 +1,37 @@
+{# 여러 화면이 함께 쓰는 조각 #}
+{# 이전 화면으로 가는 화살표. 글씨가 없으므로 어디로 가는지 label로 알려준다(마우스를 올릴 때, 화면 낭독기). #}
+{% macro back(url, label) %}
+<a class="back" href="{{ url }}" title="{{ label }}" aria-label="{{ label }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></a>
+{% endmacro %}
+
+{% macro marked_text(parts) %}{% for part, on in parts %}{% if on %}<mark>{{ part }}</mark>{% else %}{{ part }}{% endif %}{% endfor %}{% endmacro %}
+
+{% macro check_list(checks) %}
+<ul class="lines">
+  {% for topic, status in checks %}<li><span>{{ topic }}</span><span class="status {{ CSS[status] }}">{{ status }}</span></li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+{# 세 상태의 개수. 색만으로 알 수 없는 사람도 읽을 수 있게 글로 함께 적는다. #}
+{% macro counts(result) %}<p class="legend">{% for status, n in result.counts.items() %}<span class="{{ CSS[status] }}">{{ status }} {{ n }}</span>{% endfor %}</p>{% endmacro %}
+
+{% macro bar(products) %}<span class="bar" aria-hidden="true">{% for p in products %}<i class="{{ CSS[p.status] }}"></i>{% endfor %}</span>{% endmacro %}
+
+{% macro shop(url) %}
+<a class="button" href="{{ url }}">네이버 쇼핑에서 찾기</a>
+<p class="fine">판매처와 관계없고 수수료를 받지 않아요. 비슷한 제품이 함께 나올 수 있으니 사기 전에 제품 이름을 확인하세요.</p>
+{% endmacro %}
+
+{# 원하는 효능을 여러 개 고르는 칸. picked는 비교할 제품을 고르는 중일 때 들고 다니는 값이다. #}
+{% macro effect_form(concerns, kinds, effects, kind, picked) %}
+<form class="choose" action="/find">
+  {% for name, value in picked %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+  <fieldset><legend>효능</legend>{% for c in concerns %}<label><input type="checkbox" name="effect" value="{{ c.slug }}"{% if c.slug in effects %} checked{% endif %}>{{ c.topic }}</label>{% endfor %}</fieldset>
+  <fieldset><legend>종류</legend>{% for k in kinds %}<label><input type="radio" name="kind" value="{{ k }}"{% if k == kind %} checked{% endif %}>{{ k }}</label>{% endfor %}</fieldset>
+  <button>{% if picked %}목록 좁히기{% else %}모두 적힌 제품 찾기{% endif %}</button>
+</form>
+{% endmacro %}
+
+{% macro sources(genrank_url, week, fetched) %}<p>효능 문구가 있다고 더 좋은 제품이라는 뜻은 아니에요.</p>
+출처: <a href="{{ genrank_url }}">GenRank.com</a>{% if week %} {{ week }} 측정{% endif %}, 식품의약품안전처{% if fetched %} {{ fetched }} 조회{% endif %}{% endmacro %}

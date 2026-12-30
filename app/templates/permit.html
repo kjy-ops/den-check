@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% import "_parts.html" as parts with context %}
+{% block title %}{{ name }} 식약처 허가 내용 - 적혀 있나요{% endblock %}
+{% block description %}{{ name }}의 식약처 허가 효능·효과를 시림, 잇몸, 입냄새, 미백으로 나눠 확인합니다.{% endblock %}
+{% block head %}<link rel="canonical" href="{{ request.url.replace(query='') }}">{% endblock %}
+{% block body %}
+{{ parts.back(*back) }}
+<h1 class="name">{{ name }}</h1>
+<div class="result"><p>확인 결과</p><p>{% if written %}{{ written | join(", ") }} 관련 효능이 적혀 있어요{% else %}네 고민과 관련된 효능은 적혀 있지 않아요{% endif %}</p></div>
+<div class="pair">
+  <section class="ai"><h2>AI가 한 말</h2><p>확인한 GenRank의 AI 답변에는 나오지 않은 이름이에요. 그래서 비교할 AI의 말이 없어요.</p></section>
+  <section class="doc"><h2>식약처에는 이렇게 적혀 있어요</h2><p class="text">{{ parts.marked_text(marked) }}</p></section>
+</div>
+<div class="more">
+  <section><h2>고민별 확인</h2>
+    {{ parts.check_list(checks) }}
+    {% if shop_url %}{{ parts.shop(shop_url) }}{% endif %}
+    <a class="button line" href="{{ compare[1] }}">{{ compare[0] }}</a>
+  </section>
+  <section><h2>허가 정보</h2>
+    <dl class="lines">
+      <div><dt>종류</dt><dd>{{ kind }}</dd></div>
+      <div><dt>업체</dt><dd>{{ permit.company }}</dd></div>
+      <div><dt>허가일</dt><dd>{{ permit.permit_date }}</dd></div>
+      <div><dt>품목기준코드</dt><dd>{{ permit.item_seq }}</dd></div>
+      {% if names or twins %}
+      <div><dt>같은 허가</dt><dd>
+        {% for slug, twin in twins %}<a href="/product/{{ slug | urlencode }}?{{ trail }}">{{ twin }}</a><small>AI가 추천한 이름</small>{% endfor %}
+        {% if names %}<details><summary>함께 올라 있는 이름 {{ names | length }}개</summary><ul>{% for n in names %}<li>{{ n }}</li>{% endfor %}</ul></details>{% endif %}
+        <small>이름은 다르지만 품목기준코드가 같아요.</small>
+      </dd></div>
+      {% endif %}
+    </dl>
+  </section>
+</div>
+{% endblock %}
+{% block footer %}{{ parts.sources(genrank_url, week, permit.fetched_at[:10]) }}{% endblock %}
